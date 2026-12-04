@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f5">
+  <title>GeoRisk Atlas · Sinthan Pass corridor</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <aside class="rail">
+    <div class="identity"><span class="mark" aria-hidden="true">◈</span><div>GeoRisk <strong>Atlas</strong><small>CONSULTING WORKSPACE</small></div></div>
+    <nav aria-label="Workspace">
+      <p>WORKSPACE</p>
+      <a class="nav" href="/" id="city-workspace" hidden><span aria-hidden="true">←</span> Greater Bengaluru</a>
+      <button class="nav on" data-dialog="workspace" aria-current="page"><span aria-hidden="true">▦</span> Corridor mode</button>
+      <button class="nav" data-dialog="weights"><span aria-hidden="true">≡</span> Owner weights</button>
+      <button class="nav" data-dialog="sources"><span aria-hidden="true">▤</span> Data catalogue</button>
+      <p>TOOLS</p>
+      <button class="nav" data-dialog="batch"><span aria-hidden="true">▧</span> Batch assets</button>
+      <button class="nav" data-dialog="api"><span aria-hidden="true">⌘</span> API inspector</button>
+    </nav>
+    <div class="rail-bottom"><i></i><div>Offline data pack<small id="rail-version">Loading region…</small></div></div>
+  </aside>
+  <main>
+    <header class="heading">
+      <div><div class="eyebrow">SINTHAN PASS · ANANTNAG, JAMMU &amp; KASHMIR · NH-244</div><h1 id="title">Sinthan Pass approach</h1>
+        <p>Screen road segments using frozen terrain and hazard data.</p></div>
+      <div class="heading-actions"><button id="change-name" class="button">Rename</button><button class="button primary" id="pdf">↓ &nbsp; Generate report</button></div>
+    </header>
+    <section class="summary" aria-label="Assessment summary">
+      <article><span>Assessment type</span><strong id="type">Road corridor</strong><small id="dimensions">NH-244 · Anantnag approach</small></article>
+      <article><span id="highest-label">Highest segment score</span><div class="risk-metric"><strong id="highest">—</strong><span class="chip" id="band">Loading</span></div><small id="driver">Main weighted driver</small></article>
+      <article><span>Regional coverage</span><strong id="coverage">—</strong><small id="coverage-note">Across assessment footprints</small></article>
+      <article><span>Source snapshot</span><strong id="data-version">—</strong><small id="date">Frozen offline inputs</small></article>
+    </section>
+    <div class="workspace">
+      <section class="panel map-panel">
+        <div class="panel-head"><div><h2>Assessment map</h2><p>Choose an input or select a section on the map.</p></div><button class="button compact" id="sample">Load sample</button></div>
+        <div class="toolbar" aria-label="Assessment input">
+          <button class="button compact" id="upload">↑ Upload KML / GeoJSON</button>
+          <button class="button compact draw" data-mode="line">Draw road</button>
+          <button class="button compact draw" data-mode="polygon">Draw area</button>
+          <button class="button compact draw" data-mode="point">Drop pin</button>
+          <button class="button compact" id="coordinates">Coordinates</button>
+          <button class="button compact" id="reference">Assess reference pin</button>
+        </div>
+        <div class="map-viewport">
+          <canvas id="map" aria-label="Interactive terrain map. Select segments with the ranked list or click the map."></canvas>
+          <div class="map-zoom" aria-label="Map controls"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="fit" aria-label="Fit assessment">⌖</button></div>
+          <div class="map-north" aria-hidden="true">N<br>▲</div>
+          <div id="draw-instructions" class="draw-controls" hidden><span></span><button class="button compact" id="finish">Finish</button><button class="button compact" id="cancel">Cancel</button></div>
+          <div class="map-caption"><span id="scale"></span><span>© OpenStreetMap contributors · Copernicus DEM</span></div>
+        </div>
+        <div class="map-foot">
+          <div class="legend"><span>Risk</span><i></i><span>Low</span><span>High</span><b>·</b><span class="legend-missing">No data</span></div>
+          <div class="map-settings"><label>Buffer per side <select id="buffer"><option>100</option><option selected>250</option><option>500</option><option>1000</option></select> m</label><label>Segment <select id="segment"><option value="500">500 m</option><option value="1000">1 km</option></select></label></div>
+        </div>
+      </section>
+      <section class="panel evidence">
+        <div class="panel-head"><div><h2 id="rank-title">Top 5 riskiest segments</h2><p id="rank-caption">Ranked by weighted score</p></div><button class="button compact" data-dialog="weights">Adjust weights</button></div>
+        <div id="rank" class="rank" aria-live="polite"></div>
+        <div class="why"><div class="why-head"><div><h2>Why this score</h2><p id="selected-title">Select a map feature</p></div><span class="chip" id="selected-score">—</span></div>
+          <div id="parameters"></div>
+        </div>
+      </section>
+    </div>
+    <section class="panel actions">
+      <div><h2>Assessment outputs</h2><p>Export the current geometry, risk scores and weighting.</p></div>
+      <div><button class="button" data-export="csv">↓ CSV</button><button class="button" data-export="geojson">↓ GeoJSON</button><button class="button" data-dialog="api">View API</button></div>
+    </section>
+    <section class="panel actions">
+      <div><h2>Field observations &amp; rainfall watch</h2><p id="watch-note">Upload dated crack observations or replay an archived forecast.</p></div>
+      <div><button class="button" id="survey-upload">Import crack survey</button><button class="button" id="watch" aria-pressed="false">Rainfall replay</button></div>
+    </section>
+    <div id="status" role="status" aria-live="polite"></div>
+  </main>
+  <dialog id="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="button compact" aria-label="Close panel" id="close">×</button></div><div id="dialog-body"></div></dialog>
+  <input type="file" accept=".geojson,.json,.kml" id="geometry-file" hidden>
+  <input type="file" accept=".json" id="survey-file" hidden>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

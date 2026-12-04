@@ -1,0 +1,79 @@
+name: georisk-atlas-bengaluru
+
+x-db-url: &db_url postgresql://geo:${POSTGRES_PASSWORD:-geo}@db:5432/georisk
+
+services:
+  db:
+    image: postgis/postgis:16-3.4-alpine
+    environment:
+      POSTGRES_USER: geo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-geo}
+      POSTGRES_DB: georisk
+    command: >
+      postgres -c shared_buffers=512MB -c effective_cache_size=1536MB -c work_mem=32MB
+               -c maintenance_work_mem=256MB -c max_connections=120 -c jit=off
+    shm_size: 512mb
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U geo -d georisk"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --maxmemory 512mb --maxmemory-policy allkeys-lru --save "" --appendonly no
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+    restart: unless-stopped
+
+  # One-shot pipeline: downloads real data where it can, generates flagged synthetic data where it can't.
+  # Idempotent: skips if data is already loaded (use `make reseed` to rebuild).
+  etl:
+    build: { context: ., dockerfile: etl/Dockerfile }
+    environment:
+      DATABASE_URL: *db_url
+      BLR_INPUT_DIR: /inputs
+      GEO_OFFLINE: ${GEO_OFFLINE:-0}
+      USE_GPU: ${USE_GPU:-auto}
+      HTTP_TIMEOUT: ${HTTP_TIMEOUT:-120}
+    volumes:
+      - etldata:/data
+      - ./data:/inputs:ro
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: { context: ., dockerfile: api/Dockerfile }
+    environment:
+      DATABASE_URL: *db_url
+      REDIS_URL: redis://redis:6379/0
+      API_KEY: ${API_KEY:-change-me}
+      TARA_BASE_URL: ${TARA_BASE_URL:-https://tara.skyserve.ai}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-4}
+      POOL_MAX: ${POOL_MAX:-16}
+    ports: ["127.0.0.1:${API_PORT:-8381}:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  corridor:
+    build: { context: .., dockerfile: Dockerfile.corridor }
+    environment:
+      ATLAS_API_ROOT: http://api:8000/api/v1
+    restart: unless-stopped
+
+  web:
+    build: { context: web }
+    ports: ["127.0.0.1:${WEB_PORT:-8380}:80"]
+    depends_on:
+      api: { condition: service_healthy }
+      corridor: { condition: service_started }
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  etldata:

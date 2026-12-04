@@ -1,0 +1,4 @@
+indicator,longitude,latitude,value,source,date,provenance
+subsidence,77.62450,12.93520,-12.0,Atlas synthetic ground movement demo,2026-12-01,synthetic
+subsidence,77.62495,12.93560,-7.5,Atlas synthetic ground movement demo,2026-12-01,synthetic
+subsidence,77.62395,12.93480,-9.0,Atlas synthetic ground movement demo,2026-12-01,synthetic

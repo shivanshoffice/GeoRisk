@@ -1,0 +1,10 @@
+numpy==2.5.3
+scipy==1.18.1
+rasterio==1.5.2
+pysheds==0.5
+shapely==2.2.0
+h3==4.5.0
+psycopg[binary]==3.3.6
+requests==2.34.2
+pyarrow==26.0.0
+overturemaps==1.0.2

@@ -1,0 +1,4 @@
+indicator,longitude,latitude,value,source,date,provenance
+lst,77.62450,12.93520,46.0,Atlas synthetic heat demo,2026-12-01,synthetic
+lst,77.62495,12.93560,48.0,Atlas synthetic heat demo,2026-12-01,synthetic
+lst,77.62395,12.93480,47.0,Atlas synthetic heat demo,2026-12-01,synthetic

@@ -1,0 +1,5 @@
+indicator,longitude,latitude,value,source,date,provenance
+cracks,75.4904894,33.5990136,22.0,Atlas synthetic crack survey demo,2026-12-01,synthetic
+cracks,75.4874919,33.6007142,18.0,Atlas synthetic crack survey demo,2026-12-01,synthetic
+cracks,75.5013266,33.5904266,24.0,Atlas synthetic crack survey demo,2026-12-01,synthetic
+cracks,75.5082911,33.5850229,20.0,Atlas synthetic crack survey demo,2026-12-01,synthetic
