@@ -1,0 +1,35 @@
+FROM node:22-alpine AS build
+WORKDIR /web
+COPY bengaluru/web/package.json bengaluru/web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY bengaluru/web/ .
+RUN npm run build
+
+FROM python:3.13-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PORT=8080 POOL_MIN=0 POOL_MAX=5 \
+    REDIS_URL=redis://127.0.0.1:6379/0 ATLAS_API_ROOT=http://127.0.0.1:8000/api/v1 \
+    ATLAS_API_UPSTREAM=127.0.0.1:8000 ATLAS_CORRIDOR_UPSTREAM=http://127.0.0.1:8765 \
+    ATLAS_TILE_CACHE_SIZE=64m
+WORKDIR /opt/georisk
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gettext-base nginx redis-server tini \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 1001 atlas \
+    && install -d -o atlas -g atlas /var/cache/nginx
+COPY requirements.txt corridor-requirements.txt
+COPY bengaluru/api/requirements.txt api-requirements.txt
+RUN pip install -r corridor-requirements.txt -r api-requirements.txt
+
+COPY bengaluru/common/ ./bengaluru/common/
+COPY bengaluru/api/app/ ./bengaluru/app/
+COPY app.py assessment.py atlas_api.py model.py observations.py report.py spatial.py ./corridor/
+COPY data/ ./corridor/data/
+COPY web/ ./corridor/web/
+COPY bengaluru/web/nginx.conf ./site.conf.template
+COPY scripts/railway-nginx.conf scripts/railway-start.sh ./
+COPY --from=build /web/dist /usr/share/nginx/html
+USER atlas
+EXPOSE 8080
+ENTRYPOINT ["tini", "-g", "--"]
+CMD ["bash", "/opt/georisk/railway-start.sh"]

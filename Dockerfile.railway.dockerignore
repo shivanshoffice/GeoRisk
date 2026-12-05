@@ -1,0 +1,11 @@
+.git/
+.venv/
+.qa/
+**/__pycache__/
+**/.env
+**/.env.*
+**/dist/
+**/node_modules/
+**/output/
+**/*.tsbuildinfo
+bengaluru/data/
