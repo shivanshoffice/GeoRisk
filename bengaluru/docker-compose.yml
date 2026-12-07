@@ -30,7 +30,10 @@ services:
 
   # One-shot pipeline: downloads real data where it can, generates flagged synthetic data where it can't.
   # Idempotent: skips if data is already loaded (use `make reseed` to rebuild).
+  # Pin image names so HELM build/transfer (COMPOSE_PROJECT_NAME=deploy-path basename) and
+  # remote up (compose `name:` below) resolve the same tags without rebuilding on the target.
   etl:
+    image: georisk-atlas-bengaluru-etl:latest
     build: { context: ., dockerfile: etl/Dockerfile }
     environment:
       DATABASE_URL: *db_url
@@ -46,6 +49,7 @@ services:
     restart: "no"
 
   api:
+    image: georisk-atlas-bengaluru-api:latest
     build: { context: ., dockerfile: api/Dockerfile }
     environment:
       DATABASE_URL: *db_url
@@ -61,12 +65,14 @@ services:
     restart: unless-stopped
 
   corridor:
+    image: georisk-atlas-bengaluru-corridor:latest
     build: { context: .., dockerfile: Dockerfile.corridor }
     environment:
       ATLAS_API_ROOT: http://api:8000/api/v1
     restart: unless-stopped
 
   web:
+    image: georisk-atlas-bengaluru-web:latest
     build: { context: web }
     ports: ["127.0.0.1:${WEB_PORT:-8380}:80"]
     depends_on:
