@@ -11,7 +11,7 @@ These are starting configurations for the [local Docker Compose stack](DEPLOYMEN
 
 ## Fresh Compose load
 
-The test started `bengaluru/docker-compose.yml` with new `pgdata` and `etldata` volumes, network data access enabled, and CPU-only ETL. Compose built the web, FastAPI, Sinthan, and ETL images, then started the stack with PostGIS and Redis. The online ETL was stopped after about seven minutes when the rainfall source was still pending. The built-in offline retry completed in 1 minute 46 seconds and preserved the successful real-source imports. Bengaluru health showed `db`, `redis`, and `ready` as true.
+The test started `bengaluru/docker-compose.yml` with new `pgdata` and `etldata` volumes, network data access enabled, and CPU-only ETL. Compose built the web, FastAPI, Sinthan, and ETL images, then started the stack with PostGIS and Redis. The online ETL was stopped after about seven minutes when the rainfall source was still pending. The built-in offline retry completed in 1 minute 46 seconds and preserved the successful real-source imports. Bengaluru health showed `db`, `redis`, and `ready` as true. On the first boot, the API restarted once after PostgreSQL reported a duplicate type during startup. Compose recovered automatically, and all four k6 stages ran without another API restart.
 
 The initialized database used PostgreSQL 16.4 and PostGIS 3.4.3. It contained 369 wards, 47,113 grid cells, and 1,420,193 features. The ETL retained eight real-source datasets, produced four derived datasets, and used six flagged fallback datasets. PostgreSQL reported about 696 MiB for the database and indexes, plus separate write-ahead logs. The ETL volume used about 272 MiB.
 
