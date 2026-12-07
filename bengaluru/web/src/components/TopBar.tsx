@@ -1,4 +1,4 @@
-import { ChartNoAxesCombined, Database, ExternalLink, Layers3, ListOrdered, Map } from "lucide-react";
+import { ChartNoAxesCombined, Database, ExternalLink, ListOrdered, Map } from "lucide-react";
 import type { Region } from "../lib/corridor";
 import { useStore } from "../lib/store";
 
@@ -22,9 +22,13 @@ export default function TopBar({ region, selectRegion, onOpenData }: {
   const { view, set } = useStore();
   return (
     <header className="workspace-top">
-      <button className="workspace-brand" onClick={() => set({ view: "map" })} aria-label="GeoRisk Atlas home">
-        <span className="workspace-mark"><Layers3 size={19} strokeWidth={1.8} /></span>
-        <span>GeoRisk <b>Atlas</b></span>
+      <button type="button" className="workspace-brand" onClick={() => set({ view: "map" })}
+        aria-label="GeoRisk Atlas by SkyServe home">
+        <img className="workspace-mark" src={import.meta.env.BASE_URL + "skyserve-owl.png"} alt="" width={32} height={32} />
+        <span className="workspace-brand-copy">
+          <span>GeoRisk Atlas</span>
+          <small>by <strong>SkyServe</strong></small>
+        </span>
       </button>
       <nav className="workspace-nav" aria-label="Workspace navigation">
         {NAV.filter(({ id }) => id !== "dashboard" || region === "bengaluru").map(({ id, name, label, icon: Icon }) => (

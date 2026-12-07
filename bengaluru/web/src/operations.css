@@ -24,10 +24,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   gap: 22px;
   justify-content: flex-start;
 }
-.workspace-brand { padding: 0; gap: 9px; font-size: 16px; font-weight: 800; letter-spacing: .015em; text-transform: uppercase; flex: none; color: var(--text); }
-.workspace-mark { width: 29px; height: 29px; border: 1px solid var(--text); border-radius: 2px; color: var(--selection); background: var(--panel); }
-.workspace-brand b { color: inherit; font-weight: inherit; }
-.workspace-brand > span:last-child { position: static; width: auto; height: auto; clip-path: none; }
+.workspace-brand { gap: 9px; min-height: 36px; font-size: 16px; font-weight: 800; letter-spacing: -.02em; flex: none; }
+.workspace-brand-copy { display: grid; gap: 2px; line-height: 1.1; }
+.workspace-brand-copy small { color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0; }
+.workspace-brand-copy strong { color: var(--text); font-weight: 700; }
 .workspace-nav { display: flex; align-items: center; gap: 4px; }
 .workspace-nav button {
   display: flex;
@@ -253,8 +253,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .app { height: auto; min-height: 100dvh; }
   body { overflow: auto; }
   .workspace-top { flex-wrap: wrap; justify-content: space-between; gap: 5px 9px; padding: 8px 10px 5px; }
-  .workspace-brand { gap: 7px; font-size: 13px; letter-spacing: 0; }
-  .workspace-mark { width: 28px; height: 28px; }
+  .workspace-brand { gap: 7px; font-size: 14px; }
+  .workspace-mark { width: 29px; height: 29px; }
   .workspace-context { gap: 3px; }
   .workspace-context .region-switch button { padding: 4px 5px; font-size: 10.5px; }
   .workspace-context .nav-api { width: 25px; height: 28px; }
