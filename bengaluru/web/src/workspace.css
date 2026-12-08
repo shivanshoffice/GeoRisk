@@ -91,7 +91,7 @@ button:disabled { cursor:default; opacity:.48; }
 .legend-title { font-size:13px; }
 .legend-bar { height:7px; }
 .legend-scale { font-size:10px; margin-top:4px; }
-.legend-syn,.syn-tag { color:#7d4d14; }
+.syn-tag { color:#7d4d14; }
 .hover { border-radius:8px; }
 .maplibregl-ctrl-bottom-right,.map-shell:has(.report.open) .maplibregl-ctrl-bottom-right { right:8px; bottom:8px; }
 .maplibregl-ctrl-group { box-shadow:0 2px 8px #20394023!important; border-radius:8px!important; }

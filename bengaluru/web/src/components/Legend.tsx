@@ -1,7 +1,7 @@
 import type { Param } from "../lib/api";
 import { useHover } from "../map/MapView";
 import { byRisk, domain, fmtValue, gradeOf, levelOf, RAMPS, riskColor } from "../lib/theme";
-import { Grade, ProvBadge } from "./ui";
+import { Grade } from "./ui";
 
 export function Legend({ p }: { p?: Param }) {
   if (!p) return null;
@@ -10,18 +10,14 @@ export function Legend({ p }: { p?: Param }) {
   const [lo, hi] = risk ? [0, 100] : domain(p);
   return (
     <div className="legend glass" key={p.key}>
-      <div className="legend-top">
-        <span className="legend-title">{p.label}</span>
-        <ProvBadge p={p.provenance} />
-      </div>
+      <div className="legend-top legend-title">{p.label}</div>
       {p.provenance === "derived" && p.derivation && <p className="legend-method">{p.derivation}</p>}
-      <div className={`legend-bar ${p.provenance === "synthetic" ? "hatched" : ""}`} style={{ background: `linear-gradient(90deg, ${ramp.join(",")})` }} />
+      <div className="legend-bar" style={{ background: `linear-gradient(90deg, ${ramp.join(",")})` }} />
       <div className="legend-scale">
         <span>{risk ? "Very low" : fmtValue(lo, p)}</span>
         <span className="muted">{risk ? (p.category === "score" ? "risk score" : `risk from ${p.unit ? p.unit.replace("/100", "index") : "value"}`) : p.unit || "value"}</span>
         <span>{risk ? "Very high" : fmtValue(hi, p)}</span>
       </div>
-      {p.provenance === "synthetic" && <p className="legend-syn"><i className="hatch-sw" />Hatched areas use synthetic data.</p>}
     </div>
   );
 }

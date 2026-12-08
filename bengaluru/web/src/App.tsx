@@ -25,7 +25,7 @@ import { PROV } from "./lib/theme";
 import { ChevronDown, ChevronUp, Crosshair, FileText, Info, Layers3, ListOrdered, MapPinned, PencilRuler, ScanLine, X } from "lucide-react";
 
 type Panel = "closed" | "open" | "expanded";
-type Tray = "tools" | "layers" | "legend";
+type Tray = "tools" | "layers";
 const openPanel = (current: Panel): Panel => current === "closed" ? "open" : current;
 
 const KEYS: Record<string, Tool> = { v: "inspect", p: "point", g: "polygon", r: "rectangle", c: "circle", f: "freehand" };
@@ -50,6 +50,7 @@ export default function App() {
   const layers = useQuery({ queryKey: ["layers", bootVersion], queryFn: api.layers, enabled: isCity && on, staleTime: Infinity });
   const { view, active, aoi, set, bufferM, analyze, tool } = useStore();
   const [tray, setTray] = useState<Tray | null>(null);
+  const [legendOpen, setLegendOpen] = useState(false);
   const [panel, setPanel] = useState<Panel>("closed");
   const inspectorOpen = panel !== "closed";
   const resultsButton = useRef<HTMLButtonElement>(null);
@@ -129,7 +130,7 @@ export default function App() {
 
   function toggleTray(next: Tray) {
     if (tray === next && drawing && next === "tools") return;
-    if (tray !== next && next !== "legend" && window.matchMedia("(max-width:820px)").matches) {
+    if (tray !== next && window.matchMedia("(max-width:820px)").matches) {
       setPanel("closed");
     }
     setTray(tray === next ? null : next);
@@ -142,6 +143,7 @@ export default function App() {
     setRegion(next);
     setPanel("closed");
     setTray(null);
+    setLegendOpen(false);
     const url = new URL(location.href);
     url.pathname = "/";
     if (next === "sinthan") url.searchParams.set("region", next);
@@ -167,6 +169,7 @@ export default function App() {
           if (isCity) set({ tool: "inspect" });
           else cancelRoadDraw(null);
         } else if (tray) setTray(null);
+        else if (legendOpen) setLegendOpen(false);
         else if (inspectorOpen) {
           setPanel("closed");
           resultsButton.current?.focus();
@@ -185,7 +188,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [set, isCity, cancelRoadDraw, drawing, tray, inspectorOpen, view]);
+  }, [set, isCity, cancelRoadDraw, drawing, tray, legendOpen, inspectorOpen, view]);
 
   const p = params.data?.find((item) => item.key === active) ?? params.data?.find((item) => item.key === "risk_overall");
   const indicators = params.data?.filter((item) => item.category !== "score") ?? [];
@@ -267,9 +270,7 @@ export default function App() {
                   {isCity && cityReady ? <button className="explore-chip" aria-expanded={tray === "layers"} aria-controls="workspace-layers"
                     aria-label="Toggle map layers" title="Map layers (L)" onClick={() => toggleTray("layers")}><Layers3 size={16} />Layers</button> :
                     !isCity && <CorridorBasemap />}
-                  <button className="explore-chip" disabled={isCity && !cityReady} aria-expanded={tray === "legend"} aria-controls="map-legend"
-                    onClick={() => toggleTray("legend")}><Info size={16} />Legend</button>
-                  <button className="explore-chip explore-fit" disabled={isCity && !cityReady}
+                  <button className="explore-chip explore-icon" disabled={isCity && !cityReady}
                     onClick={fit} aria-label={isCity ? "Fit Bengaluru coverage" : "Fit corridor"}
                     title={isCity ? "Fit Bengaluru coverage" : "Fit corridor"}><ScanLine size={17} /></button>
                 </div>
@@ -277,7 +278,10 @@ export default function App() {
                   <div className="pane-heading"><Layers3 size={17} /><h2 id="workspace-layers-title">Map layers</h2></div>
                   <LayerPanel params={params.data!} layers={layers.data!} onAreaMode={wardMode ? () => showCityPanel("area") : undefined} />
                 </aside>}
-                <div id="map-legend" className="explore-popover explore-legend" hidden={tray !== "legend"}>
+                <button type="button" className="explore-chip explore-icon explore-legend-toggle" disabled={isCity && !cityReady}
+                  aria-label="Map legend" title="Map legend" aria-expanded={legendOpen} aria-controls="map-legend"
+                  onClick={() => setLegendOpen((open) => !open)}><Info size={16} aria-hidden="true" /></button>
+                <div id="map-legend" className="explore-popover explore-legend" hidden={!legendOpen}>
                   {isCity ? wardMode ? <WardLegend /> : <Legend p={p} /> : <CorridorLegend />}
                 </div>
               </div>

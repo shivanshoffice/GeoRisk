@@ -82,7 +82,7 @@ export default function MapView({ region, meta, params, layers, corridor, wards,
       if (el.current?.clientWidth && el.current.clientHeight) map.resize();
     });
     resize.observe(el.current);
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 90 }), "bottom-right");
     map.on("moveend", () => {
       const { lat, lng } = map.getCenter();
